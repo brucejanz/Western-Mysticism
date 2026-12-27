@@ -2,7 +2,7 @@
 
 An archive of Bruce B. Janz's Who's Who in the History of Western Mysticism, his teaching notes from the course Roots of Western Mysticism, and his guide to the web on mysticism.
 
-- `legacy/`: the original pages. Don't edit. `debate.txt` is the interpretive debate bibliography, copied from Gene Thursby's site.
+- `legacy/`: the original pages. Don't edit. `debate.txt` is the interpretive debate bibliography, copied from Gene Thursby's site, with the volume number of King (1988) corrected from 61 to 56.
 - `scripts/build.mjs`: turns `legacy/` into the site. Page names, groups, notes and the contact address are set here.
 - `assets/`: styles, fonts, search, and three images from the Mysticism and art page.
 - `docs/`: the finished site. Rebuilt each time, so don't edit it by hand.
