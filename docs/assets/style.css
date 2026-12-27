@@ -101,3 +101,4 @@ footer{background:var(--deep);color:#fff;font-size:1.02rem}footer a,footer a:vis
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.chart .arcs path{transition:none}}
 @media print{.sections,.search,.filter,.arch,.jump,.tools{display:none}}
 .added{color:var(--soft)}
+.content .debate{padding-left:1.4rem}.debate li{list-style:none;margin:.6rem 0}.debate .rec{list-style:disc}.debate .rec::marker{color:var(--ink,currentColor);font-size:1.3em}
