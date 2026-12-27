@@ -227,7 +227,7 @@ const shell = (title, body, isHome) => `<!doctype html>
 <title>${title ? esc(title) + ' | ' : ''}${SITE}</title>
 <meta name="description" content="${title ? esc(title) + ': from' : 'An archive of'} Bruce B. Janz’s resources on the history and philosophy of Western mysticism.">
 <meta name="author" content="Bruce B. Janz">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=2">
 </head>
 <body${isHome ? ' class="home"' : ''}>
 <a class="skip" href="#main">Skip to content</a>
