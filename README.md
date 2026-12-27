@@ -1,2 +1,13 @@
-# Western-Mysticism
-Western Mysticism Resources
+# Western Mysticism
+
+An archive of Bruce B. Janz's Who's Who in the History of Western Mysticism, his teaching notes from the course Roots of Western Mysticism, and his guide to the web on mysticism.
+
+- `legacy/`: the original pages. Don't edit.
+- `scripts/build.mjs`: turns `legacy/` into the site. Page names, groups, notes and the contact address are set here.
+- `assets/`: styles, fonts, search, and three images from the Mysticism and art page.
+- `docs/`: the finished site. Rebuilt each time, so don't edit it by hand.
+
+To rebuild: `npm install`, then `npm run build`.
+To publish: Settings > Pages > Deploy from a branch > `main`, folder `/docs`.
+
+The original wording is kept. The influence chart is drawn from the "Influences" given in the Who's Who entries. The credit to Caroline Franks Davis on "Religious and mystical experience" was added for this archive, as were a bracketed note on Margery Kempe and a note on the untraced source in "Women and mysticism in the Middle Ages".

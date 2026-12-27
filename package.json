@@ -1,0 +1,7 @@
+{
+  "name": "western-mysticism",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node scripts/build.mjs" },
+  "dependencies": { "cheerio": "^1.0.0" }
+}
