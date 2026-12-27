@@ -11,6 +11,8 @@ fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true });
 const SITE = 'Western Mysticism';
 const EMAIL = 'bruce.janz@ucf.edu';
 const WAYBACK = 'https://web.archive.org/web/2009/';
+// Gene Thursby's site; the domain is now run by someone else, so link straight to the archived pages.
+const MOVED = /^https?:\/\/(www\.)?religiousworlds\.com\//;
 const COURSE = 'From Bruce Janz’s course Roots of Western Mysticism, taught at the University of Central Florida.';
 
 // Course notes: page name -> [file(s), title, short label, note]
@@ -79,7 +81,7 @@ function clean(html) {
     if (r.withheld) { a.after(' <span class="withheld">(not included in this archive)</span>'); a.replaceWith(a.contents()); return; }
     if (r.drop || !sq(a.text())) { a.replaceWith(a.contents()); return; }
     a.attr('href', r.href);
-    if (r.ext) { count.ext++; if (!/web\.archive\.org/.test(r.href)) a.after($('<a class="arch"></a>').attr({ href: WAYBACK + r.href, title: 'Look for an archived copy', 'aria-label': `Archived copy of ${sq(a.text())}` })); }
+    if (r.ext) { count.ext++; if (MOVED.test(r.href)) a.attr({ href: WAYBACK + r.href, title: 'Archived copy' }); else if (!/web\.archive\.org/.test(r.href)) a.after($('<a class="arch"></a>').attr({ href: WAYBACK + r.href, title: 'Look for an archived copy', 'aria-label': `Archived copy of ${sq(a.text())}` })); }
   });
   $('*').each((_, e) => { for (const k of Object.keys(e.attribs || {})) if (!['href', 'id', 'class', 'title', 'aria-label'].includes(k)) $(e).removeAttr(k); });
   // Two line breaks were how these pages made a paragraph
@@ -125,7 +127,7 @@ for (const p of ps.slice(iPeople, iTerms)) {
   whoHtml += `<p class="person" id="${id}">${p.html}${ADDED[id] ? ` <span class="added">[${ADDED[id]}]</span>` : ''}</p>\n`;
 }
 const intro = ps.slice(iIntro + 1, iPeople).filter((p) => p.text);
-add('whos-who', 'Who’s Who in the History of Western Mysticism', `<details class="about"><summary>About this list</summary>${intro.map((p) => `<p>${p.html}</p>`).join('\n')}</details>\n<div class="filter"><label for="f">Show only entries with</label><input id="f" type="search" autocomplete="off" placeholder="A name, word or year"><p id="fc" aria-live="polite"></p></div>\n${whoHtml}`, { jump, filter: true, note: 'Compiled by Bruce B. Janz, 1997-2009, and edited and linked to web sites by Gene R. Thursby. See also the <a href="influences.html">lines of influence</a> between these figures, <a href="terms.html">terms and movements</a>, and <a href="secondary-sources.html">secondary sources</a>.' });
+add('whos-who', 'Who’s Who in the History of Western Mysticism', `<details class="about"><summary>About this list</summary>${intro.map((p) => `<p>${p.html}</p>`).join('\n')}</details>\n<div class="filter"><label for="f">Show only entries with</label><input id="f" type="search" autocomplete="off" placeholder="A name, word or year"><p id="fc" aria-live="polite"></p></div>\n${whoHtml}`, { jump, filter: true, note: 'Compiled by Bruce B. Janz, 1997-2009, and edited and linked to web sites by Gene R. Thursby, who hosted it for many years on his site <a href="https://web.archive.org/web/20140210142445/http://www.religiousworlds.com/mystic/whoswho.html">Religious Worlds</a>. See also the <a href="influences.html">lines of influence</a> between these figures, <a href="terms.html">terms and movements</a>, and <a href="secondary-sources.html">secondary sources</a>.' });
 const termHtml = ps.slice(iTerms + 1, iSec).filter((p) => p.text).map((p) => `<p class="person" id="${slug(p.text.split(':')[0])}">${p.html}</p>`).join('\n');
 add('terms', 'Terms, trends and movements worth knowing about', termHtml, { note: 'An addendum to the <a href="whos-who.html">Who’s Who in the History of Western Mysticism</a>.' });
 add('secondary-sources', 'Important secondary sources', ps.slice(iSec + 1, iEnd).filter((p) => p.text && !/^“?"?Who's Who" text|^Mystics Page/.test(p.text)).map((p) => /^\(\d\) /.test(p.text) && p.text.length < 60 ? `<h2 id="${slug(p.text)}">${esc(p.text.replace(/^\(\d\) /, ''))}</h2>` : `<p class="source">${p.html}</p>`).join('\n'), { note: 'Bruce Janz’s annotated reading list, last revised in 2009 as part of the <a href="whos-who.html">Who’s Who</a>.' });

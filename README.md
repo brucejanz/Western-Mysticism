@@ -10,4 +10,4 @@ An archive of Bruce B. Janz's Who's Who in the History of Western Mysticism, his
 To rebuild: `npm install`, then `npm run build`.
 To publish: Settings > Pages > Deploy from a branch > `main`, folder `/docs`.
 
-The original wording is kept. The influence chart is drawn from the "Influences" given in the Who's Who entries. The credit to Caroline Franks Davis on "Religious and mystical experience" was added for this archive, as were a bracketed note on Margery Kempe and a note on the untraced source in "Women and mysticism in the Middle Ages".
+The original wording is kept. The influence chart is drawn from the "Influences" given in the Who's Who entries. The credit to Caroline Franks Davis on "Religious and mystical experience" was added for this archive, as were a bracketed note on Margery Kempe and a note on the untraced source in "Women and mysticism in the Middle Ages". Links to Gene Thursby's Religious Worlds site go to archived copies, because the domain is now run by someone else.
