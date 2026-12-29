@@ -11,8 +11,10 @@ fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true });
 const SITE = 'Western Mysticism';
 const EMAIL = 'bruce.janz@ucf.edu';
 const WAYBACK = 'https://web.archive.org/web/2009/';
-// Gene Thursby's site; the domain is now run by someone else, so link straight to the archived pages.
-const MOVED = /^https?:\/\/(www\.)?religiousworlds\.com\//;
+// links.json: what the December 2026 link check found. now = new address, copy = saved Internet Archive copy, gone = neither
+// (group = one note covers the whole list). Links not listed are left alone.
+const LINKS = JSON.parse(fs.readFileSync(path.join(ROOT, 'links.json'), 'utf8'));
+const used = new Set();
 const COURSE = 'From Bruce Janz’s course Roots of Western Mysticism, taught at the University of Central Florida.';
 
 // Course notes: page name -> [file(s), title, short label, note]
@@ -81,8 +83,14 @@ function clean(html) {
     const r = raw ? hrefFor(raw) : { drop: true };
     if (r.withheld) { a.after(' <span class="withheld">(not included in this archive)</span>'); a.replaceWith(a.contents()); return; }
     if (r.drop || !sq(a.text())) { a.replaceWith(a.contents()); return; }
-    a.attr('href', r.href);
-    if (r.ext) { count.ext++; if (MOVED.test(r.href)) a.attr({ href: WAYBACK + r.href, title: 'Archived copy' }); else if (!/web\.archive\.org/.test(r.href)) a.after($('<a class="arch"></a>').attr({ href: WAYBACK + r.href, title: 'Look for an archived copy', 'aria-label': `Archived copy of ${sq(a.text())}` })); }
+    if (!r.ext) { a.attr('href', r.href); return; }
+    count.ext++;
+    const [page, spot] = r.href.split('#'), at = spot ? '#' + spot : '', l = LINKS[page] || {};
+    if (LINKS[page]) used.add(page);
+    if (l.gone) { if (!l.group) a.after(' <span class="gone">(no longer available)</span>'); a.replaceWith(a.contents()); return; }
+    if (l.copy) { a.attr({ href: l.copy + at, class: 'saved', title: `Copy saved by the Internet Archive in ${l.copy.slice(28, 32)}. Original address: ${r.href}` }); return; }
+    a.attr('href', l.now ?? r.href);
+    if (!/web\.archive\.org/.test(r.href)) a.after($('<a class="arch"></a>').attr({ href: WAYBACK + r.href, title: 'Look for an archived copy', 'aria-label': `Archived copy of ${sq(a.text())}` }));
   });
   $('*').each((_, e) => { for (const k of Object.keys(e.attribs || {})) if (!['href', 'id', 'class', 'title', 'aria-label'].includes(k)) $(e).removeAttr(k); });
   // Two line breaks were how these pages made a paragraph
@@ -97,7 +105,7 @@ function clean(html) {
 const index = [], pages = {};
 function add(page, title, html, opts = {}) {
   const $ = cheerio.load(html, null, false);
-  $('.arch,.sr').remove();
+  $('.arch,.sr,.gone').remove();
   if (!opts.noindex) $('li,p,h2,h3').each((_, e) => { const c = $(e).clone(); c.find('li,p').remove(); const t = sq(c.text()); if (t.length > 3) index.push([page, t, $(e).attr('id') || $(e).closest('[id]').attr('id') || $(e).prevAll('[id]').first().attr('id') || $(e).parent().prevAll('[id]').first().attr('id') || '']); });
   pages[page] = { title, html, ...opts };
 }
@@ -193,6 +201,11 @@ for (const [page, [files, title, , note]] of Object.entries(NOTES)) {
     html = html.slice(0, a) + `<table><tr><th>Male</th><th>Female</th></tr>${T.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>\n` + html.slice(b);
   }
   if (page === 'art') html = html.replace(/(<h\d>|<p>|<li>)?\s*Medieval and Before/, (m) => `<div class="figs"><figure><img src="assets/joachimfiore1.jpg" alt="Joachim of Fiore’s drawing of the Trinity as linked circles rising through a flowering tree"><figcaption>Joachim of Fiore, Trinity</figcaption></figure><figure><img src="assets/joachimfiore2.jpg" alt="Joachim of Fiore’s drawing of the ascent to God as a branching tree"><figcaption>Joachim of Fiore, Ascent to God</figcaption></figure><figure><img src="assets/susoviamystica.jpg" alt="Heinrich Suso’s drawing of the mystical way"><figcaption>Heinrich Suso, mystical drawing</figcaption></figure></div>${m}`);
+  if (page === 'art') { // the 25 separate images were never archived
+    const n = html.length;
+    html = html.replace(/(<h\d>(?:(?!<\/h\d>)[\s\S])*Rothschild Canticles[\s\S]*?<\/h\d>)/, '$1\n<p class="added">[Added for this archive, 2026: the links to these separate images no longer work. Yale has digitized <a href="https://collections.library.yale.edu/catalog/2002755">the whole manuscript</a>.]</p>');
+    if (html.length === n) throw new Error('Rothschild heading not found');
+  }
   const $h = cheerio.load(html, null, false), j = [];
   $h('h2').each((i, e) => { if (!$h(e).attr('id')) $h(e).attr('id', slug($h(e).text()).slice(0, 50) || 's' + i); j.push([$h(e).attr('id'), sq($h(e).text())]); });
   add(page, title, $h.html(), { note, jump: j.length > 4 ? j : [] });
@@ -227,7 +240,7 @@ const shell = (title, body, isHome) => `<!doctype html>
 <title>${title ? esc(title) + ' | ' : ''}${SITE}</title>
 <meta name="description" content="${title ? esc(title) + ': from' : 'An archive of'} Bruce B. Janz’s resources on the history and philosophy of Western mysticism.">
 <meta name="author" content="Bruce B. Janz">
-<link rel="stylesheet" href="assets/style.css?v=2">
+<link rel="stylesheet" href="assets/style.css?v=3">
 </head>
 <body${isHome ? ' class="home"' : ''}>
 <a class="skip" href="#main">Skip to content</a>
@@ -257,7 +270,7 @@ fs.writeFileSync(path.join(OUT, 'index.html'), shell('', `<main id="main" class=
 <p>${esc(para('"Western" in this case includes', 'or anything like that\\.').replace('modern Europea and', 'modern Europe and'))}</p></div>
 <div class="note"><h2>This site is an archive</h2>
 <p>Bruce Janz wrote and gathered these pages for his course on the roots of Western mysticism, first at Augustana University College and then at the University of Central Florida. The Who’s Who dates from 1997 to 2009, and the guide to the web was last saved in 2016. They are kept as a record and are no longer updated.</p>
-<p>Many outside links have since moved or disappeared. The <span class="arch demo" role="img" aria-label="archive"></span> beside each one looks for a copy saved by the Internet Archive around 2009.</p></div></div>
+<p>The outside links were checked in December 2026. Where a page has gone, its title now opens a copy saved by the Internet Archive and is marked <span class="saved"></span>. Beside the other links, the <span class="arch demo" role="img" aria-label="archive"></span> looks for an archived copy.</p></div></div>
 <form id="search" class="search" role="search" onsubmit="return false"><label for="q">Search all the pages</label><input id="q" type="search" autocomplete="off" placeholder="A name, title or subject"><div id="results" aria-live="polite"></div></form>
 ${nav('')}</main>
 <script src="assets/search-data.js"></script><script src="assets/search.js"></script>`, true));
@@ -265,6 +278,7 @@ fs.writeFileSync(path.join(OUT, 'assets/search-data.js'), `window.SITE_INDEX=${J
 for (const f of fs.readdirSync(path.join(ROOT, 'assets'))) fs.copyFileSync(path.join(ROOT, 'assets', f), path.join(OUT, 'assets', f));
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 console.log(`${Object.keys(pages).length + 1} pages, ${count.ext} outside links, ${index.length} search entries, ${people.length} people, ${linked.length} linked, ${edges.length} influences`);
+for (const u of Object.keys(LINKS)) if (!used.has(u)) console.warn('links.json entry not used:', u);
 console.log('dropped local links:', Object.keys(count.local).join(' '));
 console.log('influences not in the list:', unread.join(' | '));
 if (process.argv[2] === '-v') console.log(people.map((p) => `${p.id} [${p.date}] ${p.year}`).join('\n'));

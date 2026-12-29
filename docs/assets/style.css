@@ -77,6 +77,8 @@ h1,h2,h3,h4{line-height:1.2;text-wrap:balance}
 -webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat;
 --i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M0 1h16v5H0zM1 7h14v8H1zm4 2v2h6V9z' fill-rule='evenodd'/%3E%3C/svg%3E")}
 .arch:hover,.arch:focus-visible{opacity:1;background:var(--lapis)}.arch.demo{margin:0 .1em}
+.saved::after{content:"archived";display:inline-block;margin-left:.4em;font-size:.78em;font-style:normal;font-weight:400;color:var(--soft)}span.saved::after{margin:0}
+.gone{color:var(--soft);font-style:italic}
 .withheld{color:var(--soft);font-style:italic}
 .jump{margin:1.2rem 0}.jump ul{list-style:none;padding:0;columns:18rem 2;column-gap:2rem;margin:0}.jump li{margin:0;padding:.15rem 0;break-inside:avoid;line-height:1.35}
 .about{margin:1.2rem 0}.about summary{cursor:pointer;color:var(--link)}
